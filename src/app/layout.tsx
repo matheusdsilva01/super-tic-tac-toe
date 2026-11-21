@@ -14,6 +14,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://super-tic-tac-toe.vercel.app"),
   title: "Super jogo da velha",
   description: "Jogo da velha com super poderes",
   openGraph: {

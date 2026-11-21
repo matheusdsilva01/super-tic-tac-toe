@@ -7,13 +7,10 @@ import { Header } from "@/components/layout/Header";
 import { MultiplayerGameStatus } from "@/components/room/MultiplayerGameStatus";
 import { WaitingRoom } from "@/components/room/WaitingRoom";
 import { useMultiplayerGame } from "@/hooks/useMultiplayerGame";
+import { use } from "react";
 
-interface RoomPageProps {
-  params: { id: string };
-}
-
-export default function RoomPage({ params }: RoomPageProps) {
-  const { id: roomId } = params;
+export default function RoomPage({ params }: PageProps<"/room/[id]">) {
+  const { id: roomId } = use(params);
 
   const {
     board,

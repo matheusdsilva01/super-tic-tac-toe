@@ -7,7 +7,7 @@ export default function MultiplayerPage() {
   const router = useRouter();
 
   const handleCreateRoom = () => {
-    const roomId = crypto.randomUUID().slice(0, 6);
+    const roomId = crypto.randomUUID();
     router.push(`/room/${roomId}`);
   };
 
