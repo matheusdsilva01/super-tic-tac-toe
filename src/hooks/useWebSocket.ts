@@ -8,34 +8,42 @@ const WS_URL = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8080/ws";
 
 interface UseWebSocketReturn {
   sendMessage: (msg: WSMessage) => void;
-  lastMessage: WSMessage | null;
   connectionStatus: ConnectionStatus;
 }
 
-export function useWebSocket(roomId: string): UseWebSocketReturn {
+export function useWebSocket(
+  roomId: string,
+  onMessageReceived: (message: WSMessage) => void,
+): UseWebSocketReturn {
   const wsRef = useRef<WebSocket | null>(null);
-
-  const [lastMessage, setLastMessage] = useState<WSMessage | null>(null);
+  const onMessageReceivedRef = useRef(onMessageReceived);
   const [connectionStatus, setConnectionStatus] =
     useState<ConnectionStatus>("connecting");
 
   const router = useRouter();
+
+  useEffect(() => {
+    onMessageReceivedRef.current = onMessageReceived;
+  }, [onMessageReceived]);
 
   const onOpen = useCallback(() => {
     setConnectionStatus("connected");
   }, []);
 
   const onMessage = useCallback((event: MessageEvent) => {
-    try {
-      const data: WSMessage = JSON.parse(event.data);
+    let data: WSMessage;
 
-      setLastMessage(data);
+    try {
+      data = JSON.parse(event.data);
     } catch {
       wsRef.current?.close(
         1003,
         "Client closed connection due to invalid message",
       );
+      return;
     }
+
+    onMessageReceivedRef.current(data);
   }, []);
 
   const onClose = useCallback(() => {
@@ -76,5 +84,5 @@ export function useWebSocket(roomId: string): UseWebSocketReturn {
     }
   }, []);
 
-  return { sendMessage, lastMessage, connectionStatus };
+  return { sendMessage, connectionStatus };
 }

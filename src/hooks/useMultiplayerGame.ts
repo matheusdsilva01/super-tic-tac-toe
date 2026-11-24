@@ -8,13 +8,53 @@ import type { WSMessage } from "@/types/multiplayer";
 export function useMultiplayerGame(roomId: string) {
   const { board, winner, currentPlayer, play, resetBoard, getLowestMoveIndex } =
     useGameState();
-  const { sendMessage, lastMessage, connectionStatus } = useWebSocket(roomId);
-
   const [mySymbol, setMySymbol] = useState<"X" | "0" | null>(null);
   const [opponentConnected, setOpponentConnected] = useState(false);
-
-  const processedMessageRef = useRef<WSMessage | null>(null);
+  const messageHandlerRef = useRef<(message: WSMessage) => void>(() => {});
   const hasAnnouncedRef = useRef(false);
+  const { sendMessage, connectionStatus } = useWebSocket(roomId, (message) => {
+    messageHandlerRef.current(message);
+  });
+
+  const handleMessage = useCallback(
+    (message: WSMessage) => {
+      switch (message.type) {
+        case "player-joined": {
+          setOpponentConnected(true);
+
+          if (!mySymbol) {
+            setMySymbol("X");
+          }
+
+          sendMessage({ type: "sync-state" });
+          break;
+        }
+
+        case "sync-state": {
+          if (!mySymbol) {
+            setMySymbol("0");
+          }
+          setOpponentConnected(true);
+          break;
+        }
+
+        case "move": {
+          play(message.index);
+          break;
+        }
+
+        case "reset": {
+          resetBoard();
+          break;
+        }
+      }
+    },
+    [mySymbol, play, resetBoard, sendMessage],
+  );
+
+  useEffect(() => {
+    messageHandlerRef.current = handleMessage;
+  }, [handleMessage]);
 
   useEffect(() => {
     if (connectionStatus === "connected" && !hasAnnouncedRef.current) {
@@ -22,44 +62,6 @@ export function useMultiplayerGame(roomId: string) {
       hasAnnouncedRef.current = true;
     }
   }, [connectionStatus, sendMessage]);
-
-  useEffect(() => {
-    if (!lastMessage || lastMessage === processedMessageRef.current) return;
-    processedMessageRef.current = lastMessage;
-
-    switch (lastMessage.type) {
-      case "player-joined": {
-        setOpponentConnected(true);
-
-        if (!mySymbol) {
-          setMySymbol("X");
-        }
-
-        sendMessage({
-          type: "sync-state",
-        });
-        break;
-      }
-
-      case "sync-state": {
-        if (!mySymbol) {
-          setMySymbol("0");
-        }
-        setOpponentConnected(true);
-        break;
-      }
-
-      case "move": {
-        play(lastMessage.index);
-        break;
-      }
-
-      case "reset": {
-        resetBoard();
-        break;
-      }
-    }
-  }, [lastMessage, mySymbol, sendMessage, play, resetBoard]);
 
   const multiplayerPlay = useCallback(
     (index: number) => {
