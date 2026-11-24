@@ -15,7 +15,7 @@ export function Board({
   disabled = false,
 }: BoardProps) {
   return (
-    <div className="board-grid" role="group" aria-label="Tabuleiro do jogo da velha">
+    <div className="grid w-[min(100%,340px)] grid-cols-3 gap-[9px] max-sm:gap-[7px]" role="group" aria-label="Tabuleiro do jogo da velha">
       {board.map((square, index) => (
         <Square
           key={index}
