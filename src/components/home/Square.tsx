@@ -7,6 +7,7 @@ interface SquareProps {
   isAboutToExpire: boolean;
   disabled: boolean;
   onClick: () => void;
+  label: string;
 }
 
 export function Square({
@@ -14,15 +15,16 @@ export function Square({
   isAboutToExpire,
   disabled,
   onClick,
+  label,
 }: SquareProps) {
+  const mark = value?.value === "X" ? "X" : value?.value === "0" ? "O" : null;
+
   return (
     <button
+      type="button"
       disabled={disabled}
-      className={`w-28 h-28 md:w-36 md:h-36 bg-white border-2 rounded-2xl shadow-sm flex hover:scale-105 items-center justify-center transition-all hover:shadow-md ${
-        isAboutToExpire
-          ? "border-red-400 animate-pulse shadow-red-200"
-          : "border-gray-100"
-      }`}
+      aria-label={`${label}${mark ? `, ${mark}` : ", vazia"}${isAboutToExpire ? ", será removida no próximo turno" : ""}`}
+      className={`game-square${isAboutToExpire ? " expiring" : ""}`}
       onClick={onClick}
     >
       {value?.value === "X" ? (

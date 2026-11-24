@@ -1,5 +1,6 @@
 import type { Player } from "@/types/game";
-import { Circle, X } from "lucide-react";
+import { PlayX } from "@/components/home/PlayX";
+import { Play0 } from "@/components/home/Play0";
 
 interface MultiplayerGameStatusProps {
   currentPlayer: Player;
@@ -13,14 +14,14 @@ export function MultiplayerGameStatus({
   isMyTurn,
 }: MultiplayerGameStatusProps) {
   return (
-    <div className="flex items-center gap-3 bg-white rounded-full px-6 h-12 shadow-md">
-      <span className="text-base text-gray-700">
-        {isMyTurn ? "Sua vez" : "Vez do oponente"}
+    <div className="turn-status" aria-live="polite">
+      <span className="turn-copy">
+        <strong>{isMyTurn ? "Sua vez" : "Vez do oponente"}</strong>
+        <span className="current-mark">
+          {currentPlayer.value === "X" ? <PlayX size={25} /> : <Play0 size={25} />}
+        </span>
       </span>
-      <span className="flex">
-        {currentPlayer.value === "X" ? <X size={24} /> : <Circle size={24} />}
-      </span>
-      <span className="text-xs text-gray-400 ml-1">(Você: {mySymbol})</span>
+      <span className="turn-chip">Você é {mySymbol === "X" ? "X" : "O"}</span>
     </div>
   );
 }

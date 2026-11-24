@@ -9,7 +9,7 @@ export const PlayX = ({ animation = false, ...props }: PlayXProps) => {
     <X
       size={24}
       strokeWidth={2}
-      className={`text-[#00DCD5] ${animation ? "animate" : ""}`}
+      className={`text-[#67e8f9] ${animation ? "animate" : ""}`}
       {...props}
     />
   );

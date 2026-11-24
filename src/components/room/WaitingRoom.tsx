@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Check, Copy, Link2, Radio, Users } from "lucide-react";
+import { useOrigin } from "@/hooks/useOrigin";
 import type { ConnectionStatus } from "@/types/multiplayer";
+import { useState } from "react";
 
 interface WaitingRoomProps {
   roomId: string;
@@ -9,13 +11,10 @@ interface WaitingRoomProps {
   connectionStatus: ConnectionStatus;
 }
 
-export function WaitingRoom({
-  roomId,
-  mySymbol,
-  connectionStatus,
-}: WaitingRoomProps) {
+export function WaitingRoom({ roomId, mySymbol, connectionStatus }: WaitingRoomProps) {
   const [copied, setCopied] = useState(false);
-  const roomUrl = `${process.env.NEXT_PUBLIC_HOSTNAME}/room/${roomId}`;
+  const origin = useOrigin();
+  const roomUrl = `${origin}/room/${roomId}`;
 
   const handleCopy = async () => {
     try {
@@ -27,82 +26,56 @@ export function WaitingRoom({
     }
   };
 
+  const connectionLabel = {
+    connecting: "Conectando ao servidor",
+    connected: "Sala online · aguardando jogador",
+    disconnected: "Conexão interrompida",
+  }[connectionStatus];
+
   return (
-    <div className="flex-1 flex flex-col items-center justify-center gap-6 px-4">
-      <div className="flex flex-col items-center gap-2">
-        <div className="relative flex items-center justify-center w-16 h-16">
-          <div className="absolute w-16 h-16 border-4 border-gray-200 rounded-full" />
-          <div className="absolute w-16 h-16 border-4 border-t-violet-500 rounded-full animate-spin" />
-        </div>
-        <h2 className="text-xl font-bold text-gray-800 mt-4">
-          Aguardando oponente...
-        </h2>
-        <p className="text-sm text-gray-500">
-          Compartilhe o link abaixo para alguém entrar na sala
-        </p>
-      </div>
-
-      {mySymbol && (
-        <div className="flex items-center gap-2 bg-violet-50 border border-violet-200 rounded-lg px-4 py-2">
-          <span className="text-sm text-violet-700">
-            Você é o jogador
-            <strong className="text-violet-900">{mySymbol}</strong>
+    <div className="waiting-main">
+      <section className="waiting-card" aria-labelledby="waiting-title">
+        <div className="waiting-card-top">
+          <span className="panel-kicker">LOBBY PRIVADO · {roomId.slice(0, 6).toUpperCase()}</span>
+          <span className={`connection-pill ${connectionStatus}`}>
+            <Radio size={13} aria-hidden="true" />
+            {connectionStatus === "connected" ? "ONLINE" : connectionStatus === "connecting" ? "CONECTANDO" : "OFFLINE"}
           </span>
         </div>
-      )}
+        <div className="waiting-pixel" aria-hidden="true"><span /><span /><span /><span /></div>
+        <p className="eyebrow">A PARTIDA VAI COMEÇAR</p>
+        <h1 className="waiting-title" id="waiting-title">Aguardando<br /><span>mais um player.</span></h1>
+        <p className="waiting-description">Mande o convite para entrar na arena. Assim que seu oponente conectar, a partida começa.</p>
 
-      <div className="flex flex-col items-center gap-3 w-full max-w-md">
-        <div className="flex items-center gap-2 w-full bg-white border border-gray-200 rounded-lg px-4 py-3 shadow-sm">
-          <span className="flex-1 text-sm text-gray-600 font-mono">
-            {roomUrl}
-          </span>
+        <div className="lobby-players">
+          <div className="lobby-player">
+            <span className="lobby-mark cyan">{mySymbol === "X" ? "X" : mySymbol === "0" ? "O" : "?"}</span>
+            <span><strong>Você</strong><small>{mySymbol ? `JOGADOR ${mySymbol === "0" ? "O" : mySymbol}` : "ENTRANDO..."}</small></span>
+            <span className="player-ready">PRONTO</span>
+          </div>
+          <div className="lobby-player opponent">
+            <span className="lobby-mark coral">?</span>
+            <span><strong>Oponente</strong><small>AGUARDANDO CONEXÃO</small></span>
+            <Users size={15} aria-hidden="true" />
+          </div>
+        </div>
+
+        <label className="share-label" htmlFor="room-link">LINK DA SALA</label>
+        <div className="share-row">
+          <Link2 size={15} aria-hidden="true" />
+          <input id="room-link" className="share-input" value={origin ? roomUrl : "Carregando link..."} readOnly />
           <button
             onClick={handleCopy}
-            className="shrink-0 flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white text-sm px-3 py-1.5 rounded-md transition-colors"
+            disabled={!origin}
+            className="copy-button"
+            type="button"
           >
-            {copied ? (
-              <>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
-                Copiado!
-              </>
-            ) : (
-              <>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                </svg>
-                Copiar
-              </>
-            )}
+            {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+            {copied ? "Copiado" : "Copiar"}
           </button>
         </div>
-
-        {connectionStatus === "connecting" && (
-          <span className="text-sm text-green-500">Conectando...</span>
-        )}
-      </div>
+        <p className="connection-caption" aria-live="polite">{connectionLabel}</p>
+      </section>
     </div>
   );
 }

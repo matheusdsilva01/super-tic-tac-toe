@@ -8,15 +8,14 @@ interface GameStatusProps {
 
 export function GameStatus({ currentPlayer }: GameStatusProps) {
   return (
-    <div className="flex items-center gap-3 bg-white rounded-full px-6 h-12 shadow-md">
-      <span className="text-base text-gray-700">É a vez do jogador</span>
-      <span className="flex">
-        {currentPlayer.value === "X" ? (
-          <PlayX size={24} />
-        ) : (
-          <Play0 size={24} />
-        )}
+    <div className="turn-status" aria-live="polite">
+      <span className="turn-copy">
+        <strong>Vez de</strong>
+        <span className="current-mark">
+          {currentPlayer.value === "X" ? <PlayX size={25} /> : <Play0 size={25} />}
+        </span>
       </span>
+      <span className="turn-chip">Jogador ativo</span>
     </div>
   );
 }

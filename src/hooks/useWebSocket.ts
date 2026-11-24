@@ -51,7 +51,7 @@ export function useWebSocket(roomId: string): UseWebSocketReturn {
   useEffect(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) return;
 
-    const ws = new WebSocket(`${WS_URL}?id=${roomId}`);
+    const ws = new WebSocket(`${WS_URL}?id=${encodeURIComponent(roomId)}`);
     wsRef.current = ws;
 
     ws.addEventListener("open", onOpen);

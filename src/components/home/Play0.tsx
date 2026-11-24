@@ -9,7 +9,7 @@ export const Play0 = ({ animation = false, ...props }: Play0Props) => {
     <Circle
       size={24}
       strokeWidth={2}
-      className={`text-[#B0142B] ${animation ? "animate" : ""} rotate-90`}
+      className={`text-[#fb7185] ${animation ? "animate" : ""} rotate-90`}
       {...props}
     />
   );
