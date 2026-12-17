@@ -14,7 +14,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://super-tic-tac-toe.vercel.app"),
+  metadataBase: new URL("https://super-tic-tac-toe-beta.vercel.app"),
   title: "Super jogo da velha",
   description:
     "Jogo da velha em modo sobrevivência: cada jogador mantém até três peças no tabuleiro.",
