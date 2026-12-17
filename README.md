@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Super Jogo da Velha
 
-## Getting Started
+Jogo da velha em modo sobrevivência: cada jogador pode manter até três peças no tabuleiro. Ao colocar a quarta, sua peça mais antiga é removida. Também é possível criar uma sala privada e jogar online em tempo real.
 
-First, run the development server:
+![Tela inicial do Super Jogo da Velha](public/screenshot-home.png)
+
+## Como jogar
+
+- X e O alternam as jogadas.
+- Complete uma linha de três para vencer.
+- Cada jogador mantém no máximo três peças; a peça mais antiga sai quando uma nova é colocada.
+- A casa destacada indica a peça que será removida na próxima jogada daquele jogador.
+- Use **Reiniciar** para começar outra partida local.
+
+## Rodar localmente
+
+Requisitos: Node.js 26 ou superior e npm.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Multiplayer
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+O frontend cria salas por HTTP e conecta os jogadores por WebSocket. Configure os endereços do serviço em `.env.local`:
 
-## Learn More
+```dotenv
+NEXT_PUBLIC_API_URL=http://localhost:8080
+NEXT_PUBLIC_WS_URL=ws://localhost:8080/ws
+```
 
-To learn more about Next.js, take a look at the following resources:
+O backend deve disponibilizar `POST /create-room` (status `201`, JSON com um campo `id`) e o endpoint WebSocket em `/ws`, usando o identificador da sala no parâmetro `id`. Sem configuração, o frontend usa esses endereços locais. Reinicie o servidor de desenvolvimento após alterar variáveis de ambiente.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Comandos
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run dev    # servidor de desenvolvimento
+npm run lint   # análise estática com ESLint
+npm run build  # build de produção
+npm start      # servidor de produção após o build
+```
 
-## Deploy on Vercel
+## Estrutura
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `src/app/`: rotas da home, criação de sala e sala online.
+- `src/components/`: interface do tabuleiro, controles, regras e salas.
+- `src/hooks/`: estado da partida, criação de salas e comunicação WebSocket.
+- `src/api/`: chamadas HTTP para o backend de salas.
+- `public/`: captura da interface e imagem Open Graph.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Tecnologias
+
+Next.js 16, React 19, TypeScript, Tailwind CSS 4 e Lucide.

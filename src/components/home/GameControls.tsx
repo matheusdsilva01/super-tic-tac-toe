@@ -1,5 +1,4 @@
 import { RotateCcw } from "lucide-react";
-import { HowToPlay } from "@/components/home/HowToPlay";
 
 interface GameControlsProps {
   onReset: () => void;
@@ -16,7 +15,6 @@ export function GameControls({ onReset }: GameControlsProps) {
         <RotateCcw size={14} aria-hidden="true" />
         Reiniciar
       </button>
-      <HowToPlay />
     </div>
   );
 }

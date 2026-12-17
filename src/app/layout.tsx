@@ -16,8 +16,12 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://super-tic-tac-toe.vercel.app"),
   title: "Super jogo da velha",
-  description: "Jogo da velha com super poderes",
+  description:
+    "Jogo da velha em modo sobrevivência: cada jogador mantém até três peças no tabuleiro.",
   openGraph: {
+    title: "Super jogo da velha",
+    description:
+      "Faça uma linha de três antes que suas próprias peças saiam do jogo.",
     images: ["/media/og-image.png"],
   },
 };
