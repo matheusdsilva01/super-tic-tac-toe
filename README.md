@@ -25,14 +25,14 @@ Abra [http://localhost:3000](http://localhost:3000).
 
 ## Multiplayer
 
-O frontend cria salas por HTTP e conecta os jogadores por WebSocket. Configure os endereços do serviço em `.env.local`:
+O frontend cria salas por HTTP e conecta os jogadores por WebSocket. Esse fluxo usa o backend [apiws](https://github.com/matheusdsilva01/apiws), implementado em Go. Configure os endereços do serviço em `.env.local`:
 
 ```dotenv
 NEXT_PUBLIC_API_URL=http://localhost:8080
 NEXT_PUBLIC_WS_URL=ws://localhost:8080/ws
 ```
 
-O backend deve disponibilizar `POST /create-room` (status `201`, JSON com um campo `id`) e o endpoint WebSocket em `/ws`, usando o identificador da sala no parâmetro `id`. Sem configuração, o frontend usa esses endereços locais. Reinicie o servidor de desenvolvimento após alterar variáveis de ambiente.
+O backend disponibiliza `POST /create-room` (status `201`, JSON com um campo `id`) e o endpoint WebSocket em `/ws`, usando o identificador da sala no parâmetro `id`. As salas e conexões são mantidas em memória pelo processo do backend, sem persistência em banco; reiniciar o serviço remove as salas ativas. Consulte o [README do apiws](https://github.com/matheusdsilva01/apiws) para configuração e detalhes do ciclo de vida das salas. Sem configuração, o frontend usa esses endereços locais. Reinicie o servidor de desenvolvimento após alterar variáveis de ambiente.
 
 ## Comandos
 
